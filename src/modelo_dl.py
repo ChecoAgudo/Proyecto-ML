@@ -32,7 +32,7 @@ RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 RUTA_MODELO = RAIZ_PROYECTO / "models_saved" / "modelo_cnn_foliar.pth"
 
 # Colores de la interfaz (ver guia de diseno)
-C_FONDO, C_TARJETA, C_ROJO, C_TEXTO, C_VERDE = "#0D0D0D", "#18181B", "#E11D48", "#FAFAFA", "#10B981"
+C_FONDO, C_TARJETA, C_ROJO, C_TEXTO, C_VERDE = "#0B0E0C", "#151A17", "#E11D48", "#F5F5F4", "#16C172"
 
 
 def obtener_dispositivo():
@@ -188,7 +188,7 @@ def _estilo(fig, ax):
         a.yaxis.label.set_color(C_TEXTO)
         a.title.set_color(C_TEXTO)
         for s in a.spines.values():
-            s.set_color("#27272A")
+            s.set_color("#262E29")
         a.grid(alpha=0.15)
 
 
@@ -203,7 +203,7 @@ def graficar_curvas(historial):
     ax[1].set_title("Accuracy")
     for a in ax:
         a.set_xlabel("Época")
-        a.legend(facecolor=C_TARJETA, labelcolor=C_TEXTO, edgecolor="#27272A")
+        a.legend(facecolor=C_TARJETA, labelcolor=C_TEXTO, edgecolor="#262E29")
     _estilo(fig, ax)
     fig.tight_layout()
     return fig

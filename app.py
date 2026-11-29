@@ -3,12 +3,13 @@ app.py - Interfaz Streamlit
 Diagnostico de enfermedades foliares en tomate (PlantVillage) con una CNN en PyTorch.
 
 Ejecutar el Venv
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 
 Ejecutar desde la raiz del proyecto:
     streamlit run app.py
 """
 
+import base64
 import json
 
 import numpy as np
@@ -21,7 +22,7 @@ from src import preprocesamiento as prep
 from src import modelo_dl as dl
 from src import modelo_ns as ns
 
-st.set_page_config(page_title="Diagnóstico foliar - Tomate", layout="wide")
+st.set_page_config(page_title="Diagnóstico foliar - Tomate", page_icon="🍅", layout="wide")
 
 # ===========================================================================
 # TEXTOS DE AYUDA (burbujas "?"). 
@@ -79,7 +80,7 @@ AYUDA = {
 # INFORMACION DE CADA CLASE (orientativa)
 # ===========================================================================
 COLOR_CLASE = {
-    "Tomato_healthy": "#10B981",
+    "Tomato_healthy": "#16C172",
     "Tomato_Early_blight": "#F59E0B",
     "Tomato_Late_blight": "#E11D48",
     "Tomato_Bacterial_spot": "#F97316",
@@ -115,41 +116,129 @@ RUTA_RES = dl.RUTA_MODELO.parent / "resultados_cnn.json"
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; }
+:root {
+  --bg: #0B0E0C;
+  --card: #151A17;
+  --card-hover: #1B211D;
+  --border: #262E29;
+  --accent: #16C172;
+  --accent-dark: #0E9A5A;
+  --accent-soft: rgba(22,193,114,0.12);
+  --alert: #E11D48;
+  --warn: #F59E0B;
+  --text: #F5F5F4;
+  --text-soft: #A8A29E;
+}
+html, body, [class*="css"] {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+}
+h1, h2, h3 {
+  font-family: 'Space Grotesk', sans-serif !important;
+  letter-spacing: -0.01em;
+}
 code, pre { font-family: 'JetBrains Mono', monospace !important; }
-div[data-testid="stHeading"] h2 { border-bottom: 2px solid #10B981; padding-bottom: 6px; }
-.hero { display:flex; align-items:center; gap:18px; padding:20px 24px; margin-bottom:18px;
-        background:linear-gradient(120deg,#18181B 0%,#1d1418 55%,#2b0f17 100%);
-        border:1px solid #27272A; border-left:6px solid #E11D48; border-radius:14px; }
-.hero-title { font-family:'Space Grotesk',sans-serif; font-size:2rem; font-weight:700; color:#FAFAFA; line-height:1.15; }
-.hero-title span { color:#E11D48; }
-.hero-sub { color:#A1A1AA; margin:4px 0 10px 0; }
-.badge { display:inline-block; padding:3px 12px; margin:0 6px 4px 0; border:1px solid #27272A;
-         border-radius:999px; background:#0D0D0D; color:#A1A1AA; font-size:0.8rem; cursor:help; }
-.badge b { color:#10B981; }
-.side-logo { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
-.side-logo div { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.05rem; color:#FAFAFA; line-height:1.1; }
-.side-logo small { color:#10B981; font-weight:500; font-size:0.75rem; }
-div[data-testid="stMetric"] { background:#18181B; border:1px solid #27272A; border-left:4px solid #10B981;
-                              border-radius:10px; padding:14px 16px; }
-.tarjeta { background:#18181B; border:1px solid #27272A; border-radius:10px; padding:16px 20px; margin-bottom:12px; }
-.tarjeta h4 { margin:0 0 6px 0; font-family:'Space Grotesk',sans-serif; color:#FAFAFA; }
-.tarjeta p { margin:4px 0; color:#D4D4D8; font-size:0.95rem; }
-.tarjeta .nota { color:#A1A1AA; font-size:0.8rem; margin-top:10px; }
-.barra-fondo { background:#27272A; border-radius:6px; height:12px; width:100%; }
-.barra { height:12px; border-radius:6px; }
-.fila-barra { display:flex; justify-content:space-between; font-size:0.9rem; margin:10px 0 4px 0; color:#FAFAFA; }
+div[data-testid="stHeading"] h2 {
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 8px;
+  margin-top: 4px;
+}
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 220px;
+  padding: 28px 32px;
+  margin-bottom: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(11,14,12,0.92) 0%, rgba(11,14,12,0.55) 55%, rgba(11,14,12,0.25) 100%);
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.15;
+}
+.hero-title span { color: var(--accent); }
+.hero-sub { color: var(--text-soft); margin: 6px 0 14px 0; font-size: 1rem; }
+.badge {
+  display: inline-block;
+  padding: 4px 14px;
+  margin: 0 8px 4px 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(11,14,12,0.55);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  cursor: help;
+  backdrop-filter: blur(2px);
+}
+.badge b { color: var(--accent); }
+.side-logo { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.side-logo div { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.05rem; color:var(--text); line-height:1.1; }
+.side-logo small { color: var(--accent); font-weight:500; font-size:0.75rem; letter-spacing:0.03em; text-transform:uppercase; }
+section[data-testid="stSidebar"] {
+  background-color: #0E1210;
+  border-right: 1px solid var(--border);
+}
+div[data-testid="stMetric"] {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 16px 18px;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+div[data-testid="stMetric"]:hover {
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+.tarjeta {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 14px;
+}
+.tarjeta h4 { margin:0 0 6px 0; font-family:'Space Grotesk',sans-serif; color: var(--text); }
+.tarjeta p { margin:4px 0; color: var(--text-soft); font-size:0.95rem; line-height:1.5; }
+.tarjeta .nota { color: var(--text-soft); font-size:0.78rem; margin-top:12px; font-style: italic; }
+.barra-fondo { background: var(--border); border-radius: 8px; height: 14px; width: 100%; overflow: hidden; }
+.barra { height: 14px; border-radius: 8px; transition: width 0.4s ease; }
+.fila-barra { display:flex; justify-content:space-between; font-size:0.9rem; margin:12px 0 5px 0; color: var(--text); }
 .chip { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; }
-.mono { font-family:'JetBrains Mono',monospace; color:#A1A1AA; }
-.nombre-clase { font-family:'Space Grotesk',sans-serif; font-weight:600; margin-bottom:4px; }
+.mono { font-family:'JetBrains Mono',monospace; color: var(--text-soft); }
+.nombre-clase { font-family:'Space Grotesk',sans-serif; font-weight:600; margin-bottom:6px; }
+button[data-baseweb="tab"] {
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--text-soft) !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] { color: var(--accent) !important; }
+div[data-baseweb="tab-highlight"] { background-color: var(--accent) !important; }
+button[kind="primary"] {
+  background-color: var(--accent) !important;
+  border: none !important;
+}
+button[kind="primary"]:hover { background-color: var(--accent-dark) !important; }
 </style>
 """, unsafe_allow_html=True)
 
 LOGO_SVG = ("<svg width='{s}' height='{s}' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'>"
             "<circle cx='32' cy='38' r='22' fill='#E11D48'/>"
             "<ellipse cx='24' cy='30' rx='6' ry='4' fill='#ffffff' opacity='0.18' transform='rotate(-30 24 30)'/>"
-            "<path d='M32 19C27 19 22 16 19 12C25 11 29 14 32 17C35 14 39 11 45 12C42 16 37 19 32 19Z' fill='#10B981'/>"
+            "<path d='M32 19C27 19 22 16 19 12C25 11 29 14 32 17C35 14 39 11 45 12C42 16 37 19 32 19Z' fill='#16C172'/>"
             "<rect x='30' y='7' width='4' height='11' rx='2' fill='#059669'/></svg>")
 
 
@@ -166,6 +255,19 @@ def barra_html(texto, pct, color, derecha=None):
     return (f"<div class='fila-barra'><span><span class='chip' style='background:{color}'></span>{texto}</span>"
             f"<span class='mono'>{derecha}</span></div>"
             f"<div class='barra-fondo'><div class='barra' style='width:{min(pct, 100):.1f}%;background:{color}'></div></div>")
+
+
+@st.cache_data
+def cargar_banner_base64(ruta="assets/banner.webp"):
+    """Carga el banner local y lo convierte a base64 para usarlo en CSS."""
+    ruta = prep.RAIZ_PROYECTO / ruta
+    if not ruta.exists():
+        return None
+    codificado = base64.b64encode(ruta.read_bytes()).decode()
+    extension = ruta.suffix.lstrip(".").lower()
+    if extension == "jpg":
+        extension = "jpeg"
+    return f"data:image/{extension};base64,{codificado}"
 
 
 def guardar_resultados(res):
@@ -189,10 +291,14 @@ def cargar_resultados():
 # ===========================================================================
 # ENCABEZADO
 # ===========================================================================
+banner_img = cargar_banner_base64()
+estilo_fondo = f"background-image: url('{banner_img}');" if banner_img else ""
+
 st.markdown(
-    "<div class='hero'>" + LOGO_SVG.format(s=64) +
-    "<div><div class='hero-title'>Diagnóstico de <span>enfermedades foliares</span> en tomate</div>"
-    "<div class='hero-sub'>Clasificación de hojas con visión por computadora</div>"
+    f"<div class='hero' style=\"{estilo_fondo}\">"
+    "<div class='hero-content'>"
+    "<div class='hero-title'>Diagnóstico de <span>enfermedades foliares</span> en tomate</div>"
+    "<div class='hero-sub'>Clasificación de hojas con visión por computadora · Red Neuronal Convolucional (CNN)</div>"
     "<span class='badge'><b>Área:</b> Visión por computadora</span>"
     f"<span class='badge' title='{AYUDA['cnn'].replace(chr(39), '')}'><b>Modelo:</b> CNN</span>"
     f"<span class='badge' title='{AYUDA['pytorch']}'><b>Librería:</b> PyTorch</span>"
@@ -217,7 +323,12 @@ OPCIONES_USAR = ["Color (HSV)", "Forma y textura (HOG)", "Color y forma"]
 with st.sidebar:
     st.markdown("<div class='side-logo'>" + LOGO_SVG.format(s=34) +
                 "<div>Visión Foliar<br><small>Tomate</small></div></div>", unsafe_allow_html=True)
-    seccion = st.radio("Secciones", [SEC_DATA, SEC_DL, SEC_NS], help=AYUDA["secciones"])
+    seccion = st.radio(
+        "Secciones",
+        [f"📊 {SEC_DATA}", f"🧠 {SEC_DL}", f"🔍 {SEC_NS}"],
+        help=AYUDA["secciones"],
+    )
+    seccion = seccion.split(" ", 1)[1]
     st.markdown("---")
     if seccion == SEC_DATA:
         with st.expander("Parámetros del dataset", expanded=True):
@@ -226,8 +337,11 @@ with st.sidebar:
             st.caption("Estos dos valores también los usa la CNN.")
     elif seccion == SEC_DL:
         with st.expander("Parámetros de la CNN", expanded=True):
+            st.markdown("<span class='mono' style='font-size:0.75rem;'>DATOS DE ENTRADA</span>", unsafe_allow_html=True)
             st.selectbox("Resolución de entrada (px)", [128, 224], key="p_img", help=AYUDA["resolucion"])
             st.slider("Imágenes por clase (máximo)", 100, 2000, step=100, key="p_max", help=AYUDA["max_por_clase"])
+            st.markdown("<hr style='margin:14px 0 10px 0; border-color:#262E29;'>", unsafe_allow_html=True)
+            st.markdown("<span class='mono' style='font-size:0.75rem;'>ENTRENAMIENTO</span>", unsafe_allow_html=True)
             st.slider("Épocas", 1, 30, key="p_ep", help=AYUDA["epocas"])
             st.select_slider("Learning rate", options=[1e-4, 3e-4, 1e-3, 3e-3], key="p_lr",
                              format_func=lambda v: f"{v:g}", help=AYUDA["lr"])
@@ -525,7 +639,7 @@ else:
                  ("3", "Ajustar y Agrupar", "Ajuste (fitting) de K-Means para formar k grupos (clustering)."),
                  ("4", "Evaluar", "Silhouette y comparación con las clases reales.")]
         for col, (n, t, d) in zip(st.columns(4), pasos):
-            col.markdown(f"<div class='tarjeta'><h4><span style='color:#10B981'>{n}.</span> {t}</h4><p>{d}</p></div>",
+            col.markdown(f"<div class='tarjeta'><h4><span style='color:#16C172'>{n}.</span> {t}</h4><p>{d}</p></div>",
                          unsafe_allow_html=True)
         st.caption("Qué es HSV y HOG", help=AYUDA["hsv"] + "\n\n" + AYUDA["hog"])
         st.caption(f"Configuración actual: hasta {ns_max} imágenes por clase · {ns_img} px · {usar_txt} · "
