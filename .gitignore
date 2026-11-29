@@ -1,6 +1,5 @@
 __pycache__/
 *.pyc
-data/
 .ipynb_checkpoints/
 .env
 .DS_Store
