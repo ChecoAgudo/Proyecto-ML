@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-#data/
+data/
 models_saved/
 .ipynb_checkpoints/
 .env
