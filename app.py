@@ -323,12 +323,7 @@ OPCIONES_USAR = ["Color (HSV)", "Forma y textura (HOG)", "Color y forma"]
 with st.sidebar:
     st.markdown("<div class='side-logo'>" + LOGO_SVG.format(s=34) +
                 "<div>Visión Foliar<br><small>Tomate</small></div></div>", unsafe_allow_html=True)
-    seccion = st.radio(
-        "Secciones",
-        [f"📊 {SEC_DATA}", f"🧠 {SEC_DL}", f"🔍 {SEC_NS}"],
-        help=AYUDA["secciones"],
-    )
-    seccion = seccion.split(" ", 1)[1]
+    seccion = st.radio("Secciones", [SEC_DATA, SEC_DL, SEC_NS], help=AYUDA["secciones"])
     st.markdown("---")
     if seccion == SEC_DATA:
         with st.expander("Parámetros del dataset", expanded=True):
